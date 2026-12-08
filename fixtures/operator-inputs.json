@@ -1,0 +1,82 @@
+{
+  "edition": {
+    "name": "first-publication",
+    "baseline": "basket-stop",
+    "ttl": 60,
+    "budget": 200,
+    "min_sample": 1,
+    "scope_floor": 1,
+    "holdout_bp": 10000,
+    "entries": [
+      {
+        "key": "basket-stop",
+        "label": "basket-stop operations unit",
+        "craft": "basket",
+        "lanes": [
+          "lane-2"
+        ],
+        "from": 36800,
+        "until": 39800,
+        "duration_minutes": 10,
+        "capacity": 40,
+        "accessible": true
+      },
+      {
+        "key": "reed-stop",
+        "label": "reed-stop operations unit",
+        "craft": "reed-mat",
+        "lanes": [
+          "lane-2"
+        ],
+        "from": 35800,
+        "until": 40800,
+        "duration_minutes": 12,
+        "capacity": 18,
+        "accessible": true
+      },
+      {
+        "key": "dirty-source"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "scope": "market-street",
+      "key": "basket-stop",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "present": true,
+        "visitors": 10
+      }
+    },
+    {
+      "scope": "market-street",
+      "key": "reed-stop",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "accepting": true,
+        "current_people": 3,
+        "minutes_delayed": 0
+      }
+    }
+  ],
+  "request": {
+    "scope": "market-street",
+    "at": 110,
+    "receipt": "first-result",
+    "lane": "lane-2",
+    "slot": 36000,
+    "minutes_left": 35,
+    "party_size": 4,
+    "accessible": true,
+    "previous": [
+      "joinery"
+    ]
+  }
+}

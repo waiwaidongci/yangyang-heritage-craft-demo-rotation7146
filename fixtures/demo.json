@@ -1,0 +1,226 @@
+[
+  {
+    "action": "stage-craft-rotation",
+    "data": {
+      "name": "first-publication",
+      "baseline": "basket-stop",
+      "ttl": 60,
+      "budget": 200,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 10000,
+      "entries": [
+        {
+          "key": "basket-stop",
+          "label": "basket-stop operations unit",
+          "craft": "basket",
+          "lanes": [
+            "lane-2"
+          ],
+          "from": 36800,
+          "until": 39800,
+          "duration_minutes": 10,
+          "capacity": 40,
+          "accessible": true
+        },
+        {
+          "key": "reed-stop",
+          "label": "reed-stop operations unit",
+          "craft": "reed-mat",
+          "lanes": [
+            "lane-2"
+          ],
+          "from": 35800,
+          "until": 40800,
+          "duration_minutes": 12,
+          "capacity": 18,
+          "accessible": true
+        },
+        {
+          "key": "dirty-source"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-craft-rotation",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-demo-host",
+    "data": {
+      "scope": "market-street",
+      "key": "basket-stop",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-demonstrator-checkin",
+    "data": {
+      "scope": "market-street",
+      "key": "basket-stop",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "present": true,
+        "visitors": 10
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-demo-host",
+    "data": {
+      "scope": "market-street",
+      "key": "reed-stop",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-demonstrator-checkin",
+    "data": {
+      "scope": "market-street",
+      "key": "reed-stop",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "accepting": true,
+        "current_people": 3,
+        "minutes_delayed": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "suggest-next-craft-stop",
+    "data": {
+      "scope": "market-street",
+      "at": 110,
+      "receipt": "first-result",
+      "lane": "lane-2",
+      "slot": 36000,
+      "minutes_left": 35,
+      "party_size": 4,
+      "accessible": true,
+      "previous": [
+        "joinery"
+      ]
+    },
+    "expect": {
+      "selected": "reed-stop",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-demo-transfer",
+    "data": {
+      "receipt": "first-result",
+      "event": "result-first",
+      "at": 112,
+      "received": 114,
+      "label": "stayed_for_demo"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "reed-stop"
+    }
+  },
+  {
+    "action": "read-feedback-summary",
+    "data": {
+      "scope": "market-street",
+      "epoch": 1,
+      "at": 115
+    }
+  },
+  {
+    "action": "ingest-demonstrator-checkin",
+    "data": {
+      "scope": "market-street",
+      "key": "reed-stop",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 15,
+      "at": 120,
+      "payload": {
+        "accepting": true,
+        "current_people": 3,
+        "minutes_delayed": 0
+      }
+    },
+    "expect": {
+      "recorded": "quarantined"
+    }
+  },
+  {
+    "action": "suggest-next-craft-stop",
+    "data": {
+      "scope": "market-street",
+      "at": 121,
+      "receipt": "degraded-result",
+      "lane": "lane-2",
+      "slot": 36000,
+      "minutes_left": 35,
+      "party_size": 4,
+      "accessible": true,
+      "previous": [
+        "joinery"
+      ]
+    },
+    "expect": {
+      "selected": "basket-stop"
+    }
+  },
+  {
+    "action": "bind-demo-host",
+    "data": {
+      "scope": "market-street",
+      "key": "reed-stop",
+      "expected_generation": 0,
+      "at": 122
+    },
+    "error": 409
+  },
+  {
+    "action": "read-decision-receipt",
+    "data": {
+      "receipt": "first-result"
+    }
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "market-street",
+      "epoch": 1,
+      "at": 124
+    }
+  }
+]
