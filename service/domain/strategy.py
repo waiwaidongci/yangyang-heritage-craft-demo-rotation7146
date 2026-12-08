@@ -46,6 +46,11 @@ def lease(request, assignment, current):
     return None
 
 
+def continuation(item, ranked):
+    """A standing continuation is honored while its stop remains admissible."""
+    return any(row['key'] == item for row in ranked)
+
+
 def choice(key, score, reason, **details):
     return {'key': key, 'score': round(score, 5), 'reason': reason, **details}
 
@@ -99,7 +104,8 @@ LABELS = ('stayed_for_demo', 'left_early')
 WINDOW = 180
 SHADOW = False
 ACTIONS = dict(stage='stage-craft-rotation', publish='publish-craft-rotation', bind='bind-demo-host',
-               observe='ingest-demonstrator-checkin', decide='suggest-next-craft-stop', feedback='record-demo-transfer')
+               observe='ingest-demonstrator-checkin', decide='suggest-next-craft-stop', feedback='record-demo-transfer',
+               recheck='recheck-craft-stop')
 
 
 def option(data):

@@ -1,4 +1,4 @@
-"""Issue reproducible online decisions, manage leases, and gate shadow promotion."""
+"""Issue reproducible online decisions, recheck standing continuations, manage leases, and gate shadow promotion."""
 from hashlib import blake2s
 import json
 from ..codec import encode, payload_hash
@@ -21,6 +21,13 @@ def configure(db):
         receipt TEXT PRIMARY KEY, scope TEXT NOT NULL, edition INTEGER NOT NULL REFERENCES edition(number),
         epoch INTEGER NOT NULL REFERENCES transition(epoch), captured INTEGER NOT NULL,
         source_hash TEXT NOT NULL, comparison TEXT NOT NULL
+    )''')
+    db.execute('''CREATE TABLE IF NOT EXISTS slot_recheck(
+        seq INTEGER PRIMARY KEY, receipt TEXT NOT NULL REFERENCES dispatch_receipt(receipt),
+        request_hash TEXT NOT NULL, at INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('kept','superseded','revoked')),
+        successor TEXT REFERENCES dispatch_receipt(receipt), result TEXT NOT NULL,
+        UNIQUE(receipt,request_hash)
     )''')
 
 
@@ -81,13 +88,84 @@ def run(db, data, policy):
     return {**output, 'reused': False}
 
 
+def successor_id(receipt):
+    """Derive the replacement continuation identifier deterministically.
+
+    Retries and concurrent rechecks of the same receipt converge on this one
+    identifier, so a second continuation can never be issued for it.
+    """
+    digest = blake2s(f'recheck:{receipt}'.encode(), digest_size=8).hexdigest()
+    return f'rc-{digest}'
+
+
+def recheck(db, data, policy):
+    """Re-evaluate a standing continuation against current sources and feedback.
+
+    The service keeps the old continuation while its stop remains admissible,
+    explicitly revokes and re-signs it when the stop can no longer serve the
+    group, and revokes without replacement when nothing is admissible.
+    """
+    request = parse(data, policy)
+    active = editions.active(db)
+    if request['at'] < active['event_time']:
+        raise ServiceError(409, 'request_before_head', 'The request predates the active edition')
+    receipt = request['receipt']
+    standing = db.execute('SELECT * FROM dispatch_receipt WHERE receipt=?', (receipt,)).fetchone()
+    if standing is None:
+        raise ServiceError(404, 'unknown_receipt', 'Receipt does not exist')
+    if standing['scope'] != request['scope']:
+        raise ServiceError(409, 'recheck_scope_mismatch', 'The continuation belongs to another collection scope')
+    if standing['item'] is None:
+        raise ServiceError(409, 'unexposed_receipt', 'Nothing was exposed for this receipt')
+    if request['at'] < standing['at']:
+        raise ServiceError(409, 'recheck_before_decision', 'The recheck predates the continuation')
+    signature = payload_hash(request)
+    known = db.execute('SELECT result FROM slot_recheck WHERE receipt=? AND request_hash=?',
+                       (receipt, signature)).fetchone()
+    if known:
+        return {**json.loads(known['result']), 'reused': True}
+    closed = db.execute("SELECT status,successor FROM slot_recheck WHERE receipt=? AND status<>'kept' "
+                        'ORDER BY seq DESC LIMIT 1', (receipt,)).fetchone()
+    if closed:
+        detail = f"superseded by {closed['successor']}" if closed['successor'] else 'revoked without a replacement'
+        raise ServiceError(409, 'recheck_closed', f'The continuation was already {detail}')
+    fresh = evaluate(db, request, active, policy)
+    successor = None
+    if policy.continuation(standing['item'], fresh['results']):
+        status = 'kept'
+    elif fresh['selected'] is not None:
+        status = 'superseded'
+        successor = successor_id(receipt)
+        reissued = {**fresh, 'receipt': successor}
+        existing = db.execute('SELECT request_hash FROM dispatch_receipt WHERE receipt=?', (successor,)).fetchone()
+        if existing is None:
+            lease(db, request, reissued, active, policy)
+            db.execute('''INSERT INTO dispatch_receipt(receipt,scope,segment,epoch,at,item,request_hash,result)
+                VALUES(?,?,?,?,?,?,?,?)''', (successor, request['scope'], policy.segment(request['input']),
+                                             active['epoch'], request['at'], fresh['selected'], signature,
+                                             encode(reissued)))
+        elif existing['request_hash'] != signature:
+            raise ServiceError(409, 'receipt_collision', 'Receipt identifier was already used')
+    else:
+        status = 'revoked'
+    result = {'receipt': receipt, 'status': status, 'successor': successor,
+              'selected': fresh['selected'], 'results': fresh['results'], 'sources': fresh['sources'],
+              'edition': active['edition'], 'epoch': active['epoch']}
+    db.execute('INSERT INTO slot_recheck(receipt,request_hash,at,status,successor,result) VALUES(?,?,?,?,?,?)',
+               (receipt, signature, request['at'], status, successor, encode(result)))
+    return {**result, 'reused': False}
+
+
 def review(db, data):
     identifier = editions.identifier(data['receipt'], 'receipt')
     row = db.execute('SELECT * FROM dispatch_receipt WHERE receipt=?', (identifier,)).fetchone()
     if row is None:
         raise ServiceError(404, 'unknown_receipt', 'Receipt does not exist')
     active = editions.active(db)
-    return {'receipt': json.loads(row['result']), 'is_active_epoch': row['epoch'] == active['epoch']}
+    latest = db.execute('SELECT status,successor,at FROM slot_recheck WHERE receipt=? '
+                        'ORDER BY seq DESC LIMIT 1', (identifier,)).fetchone()
+    return {'receipt': json.loads(row['result']), 'is_active_epoch': row['epoch'] == active['epoch'],
+            'recheck': dict(latest) if latest else None}
 
 
 def mirror(db, data, policy):

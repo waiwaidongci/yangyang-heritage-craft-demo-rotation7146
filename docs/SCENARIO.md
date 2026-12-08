@@ -18,3 +18,7 @@
 | 12 | `bind-demo-host` | HTTP 409 |
 | 13 | `read-decision-receipt` | 业务成功 |
 | 14 | `sample-outcomes` | 业务成功 |
+| 15 | `recheck-craft-stop` | `status`、`successor` |
+| 16 | `recheck-craft-stop` | `reused` |
+| 17 | `read-decision-receipt` | `recheck` |
+| 18 | `recheck-craft-stop` | `status` |

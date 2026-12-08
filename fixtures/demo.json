@@ -222,5 +222,79 @@
       "epoch": 1,
       "at": 124
     }
+  },
+  {
+    "action": "recheck-craft-stop",
+    "data": {
+      "scope": "market-street",
+      "at": 124,
+      "receipt": "first-result",
+      "lane": "lane-2",
+      "slot": 36000,
+      "minutes_left": 35,
+      "party_size": 4,
+      "accessible": true,
+      "previous": [
+        "joinery"
+      ]
+    },
+    "expect": {
+      "status": "superseded",
+      "successor": "rc-450caaf5b60f3809",
+      "selected": "basket-stop"
+    }
+  },
+  {
+    "action": "recheck-craft-stop",
+    "data": {
+      "scope": "market-street",
+      "at": 124,
+      "receipt": "first-result",
+      "lane": "lane-2",
+      "slot": 36000,
+      "minutes_left": 35,
+      "party_size": 4,
+      "accessible": true,
+      "previous": [
+        "joinery"
+      ]
+    },
+    "expect": {
+      "status": "superseded",
+      "reused": true
+    }
+  },
+  {
+    "action": "read-decision-receipt",
+    "data": {
+      "receipt": "first-result"
+    },
+    "expect": {
+      "recheck": {
+        "status": "superseded",
+        "successor": "rc-450caaf5b60f3809",
+        "at": 124
+      }
+    }
+  },
+  {
+    "action": "recheck-craft-stop",
+    "data": {
+      "scope": "market-street",
+      "at": 124,
+      "receipt": "degraded-result",
+      "lane": "lane-2",
+      "slot": 36000,
+      "minutes_left": 35,
+      "party_size": 4,
+      "accessible": true,
+      "previous": [
+        "joinery"
+      ]
+    },
+    "expect": {
+      "status": "kept",
+      "selected": "basket-stop"
+    }
   }
 ]

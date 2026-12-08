@@ -42,7 +42,7 @@ service/             业务服务包
   snapshot.py      复制已提交状态并原子发布备份文件
   snapshot_report.py  备份完整性、摘要与表行数
   domain/           持久化业务状态、约束和计算
-    dispatch.py        Issue reproducible online decisions, manage leases, and gate shadow promotion.
+    dispatch.py        Issue reproducible online decisions, recheck standing continuations, manage leases, and gate shadow promotion.
     editions.py        Prepare an immutable candidate edition and compare-and-swap its active head.
     events.py          Attribute feedback and report bounded samples by publication epoch.
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.

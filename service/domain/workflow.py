@@ -27,6 +27,7 @@ ACTIONS = {
     strategy.ACTIONS['bind']: live_sources.binding,
     strategy.ACTIONS['observe']: lambda db, data: live_sources.ingest(db, data, strategy),
     strategy.ACTIONS['decide']: lambda db, data: dispatch.run(db, data, strategy),
+    strategy.ACTIONS['recheck']: lambda db, data: dispatch.recheck(db, data, strategy),
     strategy.ACTIONS['feedback']: lambda db, data: events.attribute(db, data, strategy),
     'active-edition': lambda db, data: editions.active(db),
     'edition-history': editions.history,

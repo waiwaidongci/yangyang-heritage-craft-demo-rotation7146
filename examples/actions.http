@@ -149,3 +149,23 @@ Content-Type: application/json
     "joinery"
   ]
 }
+
+###
+
+# 8. Expected HTTP 200
+POST {{base}}/v1/actions/recheck-craft-stop
+Content-Type: application/json
+
+{
+  "scope": "market-street",
+  "at": 124,
+  "receipt": "first-result",
+  "lane": "lane-2",
+  "slot": 36000,
+  "minutes_left": 35,
+  "party_size": 4,
+  "accessible": true,
+  "previous": [
+    "joinery"
+  ]
+}
